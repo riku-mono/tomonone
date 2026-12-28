@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/design/icon.png" width="128" alt=""></p>
+
 <h1 align="center">Otowake</h1>
 
 <p align="center">Play your Mac's sound on several devices at once, each at its own volume.</p>

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/design/icon.png" width="128" alt=""></p>
+
 <h1 align="center">Otowake</h1>
 
 <p align="center">Mac の音を、いくつものデバイスで同時に。音量はそれぞれに。</p>
