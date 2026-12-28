@@ -8,6 +8,15 @@ Otowake: Mac の音を 2 台以上の出力デバイスで同時に鳴らすメ�
 - [DESIGN.md](DESIGN.md) — 画面、操作、見た目。UI を変える前に必ず読む
 - [COMPETITORS.md](COMPETITORS.md) — 競合調査
 
+## 構成とビルド
+
+- `Otowake/{App,Core,Audio,UI,Resources}`、`OtowakeTests/`。`Core` は Core Audio に依存しない。リアルタイム処理は `Audio/Realtime.c`
+- `project.pbxproj` はファイルシステム同期グループなので、ファイルを置けばターゲットに入る
+- `scripts/test.sh` — ビルドとテスト。アプリは `build/DerivedData.noindex/Build/Products/Debug/Otowake.app`
+- `Otowake --check` — 実機で開始・作り直し・停止を確かめる（Debug のみ。約 7 秒、追加したデバイスは 2% で鳴る）。`open -n --stdout <ファイル> … --args --check` で起動する
+- 署名は `Local.xcconfig`（コミットしない）。なければアドホックになり、ビルドのたびに許可を求められる
+- 使用中の途切れの記録: `log show --last 1h --predicate 'subsystem == "me.riku-mono.Otowake"'`（1 分ごと）
+
 ## 守ること
 
 ### 音の安全

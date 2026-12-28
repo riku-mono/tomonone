@@ -5,7 +5,7 @@
 <p align="center"><strong>English</strong> · <a href="README.ja.md">日本語</a></p>
 
 > [!NOTE]
-> Early development. There is no app to use yet — only a technical probe and a UI prototype.
+> Early development. Playing on two wired devices works; Bluetooth, displays and long sessions are not verified yet.
 
 <p align="center"><img src="docs/design/1-panel.png" width="600" alt="UI mock-up: a menu bar panel with an overall volume bar and three devices"></p>
 
@@ -18,11 +18,16 @@
 - Line up devices that sound late, such as Bluetooth speakers
 - Leave nothing behind: your Mac's sound settings stay as they were
 
-It will need the System Audio Recording permission. Audio is never saved or sent anywhere.
+It needs the System Audio Recording permission. Audio is never saved or sent anywhere.
 
-## Try the experiments
+## Build and run
 
-Requires macOS 27, Xcode 27 and a code-signing identity (`SIGN_IDENTITY`, "Apple Development" by default).
+Requires macOS 27 and Xcode 27. Open `Otowake.xcodeproj` and press ⌘R, or run the tests with `scripts/test.sh`.
+Builds are ad-hoc signed unless you add a `Local.xcconfig` (see [Signing.xcconfig](Signing.xcconfig)).
+
+## Experiments
+
+These need a code-signing identity (`SIGN_IDENTITY`, "Apple Development" by default).
 
 ```bash
 spikes/d0/build.sh && open build/d0.noindex/D0Prototype.app   # UI prototype, no sound

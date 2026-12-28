@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSAudioCaptureUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otowake plays your Mac's sound on several devices at once. Audio is never saved or sent."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac の音を、いくつものデバイスで同時に鳴らすために使います。音は保存も送信もしません。"
+          }
+        }
+      }
+    }
+  }
+}
