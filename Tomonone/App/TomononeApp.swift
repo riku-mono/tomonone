@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-@main enum OtowakeApp {
+@main enum TomononeApp {
     // NSApplication.delegate is weak.
     private static let delegate = AppDelegate()
     static func main() {
@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func welcomeIfNeeded() {
         guard !session.preferences.welcomed else { return }
         if CapturePermission.status == 0 { session.setWelcomed(); return }
-        show("welcome", title: "Otowake") { WelcomeView(request: CapturePermission.request) { [weak self] in
+        show("welcome", title: "Tomonone") { WelcomeView(request: CapturePermission.request) { [weak self] in
             self?.session.setWelcomed()
             self?.windows.removeValue(forKey: "welcome")?.close()
             self?.controller.open()

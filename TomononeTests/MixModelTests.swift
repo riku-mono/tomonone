@@ -1,5 +1,5 @@
 import Testing
-@testable import Otowake
+@testable import Tomonone
 
 struct MixModelTests {
     let main = OutputDevice(id: "main", name: "Main", kind: .usb, volume: 0.5, decibels: -20)

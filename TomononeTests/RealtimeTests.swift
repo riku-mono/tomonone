@@ -1,6 +1,6 @@
 import CoreAudio
 import Testing
-@testable import Otowake
+@testable import Tomonone
 
 /// Runs the real callback on hand-made buffers.
 struct RealtimeTests {

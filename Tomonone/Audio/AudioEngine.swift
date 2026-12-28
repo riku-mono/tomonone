@@ -3,7 +3,7 @@ import CoreAudio
 import Foundation
 import os
 
-private nonisolated let log = Logger(subsystem: "me.riku-mono.Otowake", category: "audio")
+private nonisolated let log = Logger(subsystem: "me.riku-mono.Tomonone", category: "audio")
 
 /// One running path: tap of everything but this app -> private aggregate -> each output.
 /// Private objects disappear with the process, so even a crash leaves nothing behind.
@@ -27,14 +27,14 @@ private nonisolated final class Route {
         guard me != 0 else { throw AudioError(step: "own process is unknown") }
 
         let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [me])
-        description.name = "Otowake"
+        description.name = "Tomonone"
         description.isPrivate = true
         description.muteBehavior = .mutedWhenTapped
         try check(AudioHardwareCreateProcessTap(description, &tap), "create tap")
 
         let config: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Otowake",
-            kAudioAggregateDeviceUIDKey: "me.riku-mono.Otowake.\(UUID().uuidString)",
+            kAudioAggregateDeviceNameKey: "Tomonone",
+            kAudioAggregateDeviceUIDKey: "me.riku-mono.Tomonone.\(UUID().uuidString)",
             kAudioAggregateDeviceIsPrivateKey: 1,
             kAudioAggregateDeviceIsStackedKey: 0,   // 1 would merge the outputs (docs/m0-results.md)
             kAudioAggregateDeviceMainSubDeviceKey: outputs[0],
@@ -104,7 +104,7 @@ private nonisolated final class Route {
 
 /// Owns the route. Core Audio calls can block for a long time, so they all happen on one background queue.
 nonisolated final class AudioEngine: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "me.riku-mono.Otowake.audio", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "me.riku-mono.Tomonone.audio", qos: .userInitiated)
     private var route: Route?            // queue only
     private var timer: DispatchSourceTimer?
 

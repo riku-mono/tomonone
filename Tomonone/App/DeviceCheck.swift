@@ -1,7 +1,7 @@
 #if DEBUG
 import AppKit
 
-/// `Otowake --check`: drives the real devices for a few seconds and prints what happened.
+/// `Tomonone --check`: drives the real devices for a few seconds and prints what happened.
 /// Uses throwaway settings and plays the added device at 2%, so it is all but inaudible.
 struct DeviceCheck {
     let session: SessionController, engine: AudioEngine, controller: PanelController

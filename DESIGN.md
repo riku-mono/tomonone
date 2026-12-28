@@ -222,4 +222,4 @@ SPEC の「音を出して確認」は確認音で兼ねる。
 
 1 本の線が 2 本に分かれる形で「1 つの音が 2 つに分かれる」ことを表す。32pt でも読めるよう、要素は線 2 本だけにする。上の線を白、下の線を淡い橙にして、別々の音量で鳴ることを示す。
 
-`Otowake/Resources/AppIcon.icon` を Icon Composer で開いて直す。ダーク、色付き、クリアの表示は macOS が同じ絵から作る。
+`Tomonone/Resources/AppIcon.icon` を Icon Composer で開いて直す。ダーク、色付き、クリアの表示は macOS が同じ絵から作る。

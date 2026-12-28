@@ -61,7 +61,7 @@ final class FileStore: PreferencesStore {
     private let url: URL
     init(url: URL) { self.url = url }
     static var standard: FileStore {
-        FileStore(url: .applicationSupportDirectory.appending(path: "Otowake/settings.json"))
+        FileStore(url: .applicationSupportDirectory.appending(path: "Tomonone/settings.json"))
     }
     func load() -> Preferences {
         guard let data = try? Data(contentsOf: url) else { return Preferences() }

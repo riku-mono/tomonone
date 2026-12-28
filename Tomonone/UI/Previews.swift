@@ -53,7 +53,7 @@ private struct Sample: View {
 #Preview("Settings") { SettingsView(session: SessionController(backend: PreviewBackend(), store: MemoryStore())) { _ in true } }
 #Preview("Many devices") { Sample(Sample.many, add: ["b", "long"]) }
 
-/// `Otowake --snapshot <folder>`: draws every state without showing a window. Glass and shadows are not captured.
+/// `Tomonone --snapshot <folder>`: draws every state without showing a window. Glass and shadows are not captured.
 enum Snapshots {
     static func write(to folder: String) {
         let views: [(String, AnyView)] = [

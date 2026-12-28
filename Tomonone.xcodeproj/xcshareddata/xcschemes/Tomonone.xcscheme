@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000006"
-               BuildableName = "Otowake.app"
-               ReferencedContainer = "container:Otowake.xcodeproj">
+               BuildableName = "Tomonone.app"
+               ReferencedContainer = "container:Tomonone.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -35,8 +35,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "3213E3383068506E0000229E"
-               BuildableName = "OtowakeTests.xctest"
-               ReferencedContainer = "container:Otowake.xcodeproj">
+               BuildableName = "TomononeTests.xctest"
+               ReferencedContainer = "container:Tomonone.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -57,8 +57,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000006"
-            BuildableName = "Otowake.app"
-            ReferencedContainer = "container:Otowake.xcodeproj">
+            BuildableName = "Tomonone.app"
+            ReferencedContainer = "container:Tomonone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -73,8 +73,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000006"
-            BuildableName = "Otowake.app"
-            ReferencedContainer = "container:Otowake.xcodeproj">
+            BuildableName = "Tomonone.app"
+            ReferencedContainer = "container:Tomonone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

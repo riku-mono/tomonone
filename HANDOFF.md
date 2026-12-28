@@ -10,12 +10,11 @@
 **確認済み**
 
 - 単体テスト 49 件、`--check`（EarPods + 内蔵スピーカー。遅延、クリック音、プリセットを含む）、強制終了後に設定が残らないこと
-- 利用者の確認: 見た目と操作感、音量キー、抜き差し
+- 利用者の確認: 見た目と操作感、音量キー、抜き差し、初回の案内と許可（拒否の表示を含めて OK との回答）
 
 **未確認**
 
 - スリープからの復帰（利用者は OK と回答したが、Mac がスリープした記録も、経路を作り直した記録もログにない）
-- 許可を拒否したとき、初回の案内（開発機は許可済みのため出ない）
 - 確認音の音色と大きさ、クリック音でずれを合わせられるか、Mac の再起動後に 2 クリックで戻ること
 - 30 分以上の連続再生。途切れは 1 分ごとにログへ残る
 - モニター、Bluetooth、入出力が一体のヘッドセット（機器なし。入力がタップだけにならないと、マイクを開かないよう開始を断る）
@@ -27,7 +26,7 @@
 
 ## 決まったこと
 
-- 名前は Otowake、ライセンスは MIT
+- 名前は Tomonone（共の音）、ライセンスは MIT。2026-12-29 に Otowake から変えた。同じ用途の同名アプリが複数あったため
 - 有線が主、Bluetooth が従。特定の機器に限らない
 - デバイス行は、行全体を音量バーにする（DESIGN.md 3 章）
 - `kAudioAggregateDeviceIsStackedKey` は 0。1 では装置ごとに書き込めない
@@ -41,7 +40,7 @@
 
 ## 公開の手順
 
-1. 名前 Otowake の商標と、同名のアプリがないかを確かめる
+1. （済）名前の確認。2026-12-29 時点で、GitHub、App Store の日本・米国、Homebrew、npm に同名なし。J-PlatPat は「tomonone」「トモノネ」「ともの音」「共の音」と、読み「トモノネ」の類似検索がどれも 0 件。海外の商標は調べていない
 2. リポジトリを公開に切り替える（履歴も公開される）
 3. GitHub の設定で private vulnerability reporting を有効にする（SECURITY.md の報告先）
 
@@ -49,4 +48,4 @@
 
 ## リポジトリ
 
-`riku-mono/otowake`。手元のフォルダ名は `dual-audio` のまま。`../wifi-pulse`（Apache-2.0）と [macos-per-app-mixer](https://github.com/riku-mono/macos-per-app-mixer)（MIT）は参考にしただけで、コードは流用していない。
+`riku-mono/tomonone`。手元のフォルダ名は `dual-audio` のまま。`../wifi-pulse`（Apache-2.0）と [macos-per-app-mixer](https://github.com/riku-mono/macos-per-app-mixer)（MIT）は参考にしただけで、コードは流用していない。

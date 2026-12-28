@@ -112,12 +112,12 @@
         }
       }
     },
-    "Couldn't start. Open Otowake to see why.": {
+    "Couldn't start. Open Tomonone to see why.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "始められませんでした。Otowake を開いて確認してください。"
+            "value": "始められませんでした。Tomonone を開いて確認してください。"
           }
         }
       }
@@ -432,12 +432,12 @@
         }
       }
     },
-    "Quit Otowake": {
+    "Quit Tomonone": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otowake を終了"
+            "value": "Tomonone を終了"
           }
         }
       }

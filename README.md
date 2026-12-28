@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/design/icon.png" width="128" alt=""></p>
 
-<h1 align="center">Otowake</h1>
+<h1 align="center">Tomonone</h1>
 
 <p align="center">Play your Mac's sound on several devices at once, each at its own volume.</p>
 
@@ -25,13 +25,13 @@ It needs the System Audio Recording permission. Audio is never saved or sent any
 
 ## Known limits
 
-- When the Mac's output has no volume of its own, as with many HDMI displays, the volume keys do nothing. Use the slider in Otowake.
+- When the Mac's output has no volume of its own, as with many HDMI displays, the volume keys do nothing. Use the slider in Tomonone.
 - Headsets that are one device for both sound and microphone may be refused.
 - There is no download yet; build it from source.
 
 ## Build and run
 
-Requires macOS 27 and Xcode 27. Open `Otowake.xcodeproj` and press ⌘R, or run the tests with `scripts/test.sh`.
+Requires macOS 27 and Xcode 27. Open `Tomonone.xcodeproj` and press ⌘R, or run the tests with `scripts/test.sh`.
 Builds are ad-hoc signed unless you add a `Local.xcconfig` (see [Signing.xcconfig](Signing.xcconfig)).
 
 ## Experiments
