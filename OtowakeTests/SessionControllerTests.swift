@@ -1,0 +1,162 @@
+import Foundation
+import Testing
+@testable import Otowake
+
+final class FakeBackend: AudioBackend {
+    struct Failure: Error {}
+    var starts: [[String]] = []
+    var stops = 0
+    var playing: [String] = []
+    var gains: [String: Float] = [:]
+    var broken: Set<String> = []
+    var isPermissionDenied = false
+    var volumes: [String: Double] = [:]
+
+    func start(_ outputs: [String], gains: [String: Float]) async throws {
+        starts.append(outputs)
+        await Task.yield()
+        if outputs.contains(where: broken.contains) { throw Failure() }
+        playing = outputs; self.gains = gains
+    }
+    func setGains(_ gains: [String: Float]) { self.gains = gains }
+    func requestPermission() async -> Bool { await Task.yield(); return !isPermissionDenied }
+    func stop() async { stops += 1; playing = [] }
+    func setVolume(_ volume: Double, of id: String) { volumes[id] = volume }
+    func setMuted(_ muted: Bool, of id: String) {}
+}
+
+struct SessionControllerTests {
+    let backend = FakeBackend()
+    let store = MemoryStore()
+    let session: SessionController
+    let a = OutputDevice(id: "a", name: "A", kind: .usb, volume: 0.5, decibels: -20)
+    let b = OutputDevice(id: "b", name: "B", kind: .builtIn, volume: 0.7, decibels: -10)
+    let c = OutputDevice(id: "c", name: "C", kind: .bluetooth, volume: 0.7, decibels: -10)
+
+    init() { session = SessionController(backend: backend, store: store) }
+
+    func see(_ devices: [OutputDevice], main: String? = "a", name: String? = nil) async {
+        session.update(OutputSnapshot(devices: devices, defaultID: main, defaultName: name ?? devices.first { $0.id == main }?.name))
+        await session.settle()
+    }
+    func toggle(_ id: String) async { session.toggle(id); await session.settle() }
+    func state(_ id: String) -> SessionController.Row.State? { session.rows.first { $0.id == id }?.state }
+
+    @Test func nothingRunsUntilAsked() async {
+        await see([a, b])
+        #expect(backend.starts.isEmpty)
+        #expect(state("a") == .idle)
+    }
+    @Test func addingADeviceTurnsItOnWithMainFirst() async {
+        await see([b, a]); await toggle("b")
+        #expect(backend.playing == ["a", "b"])
+        #expect(session.isOn && state("a") == .playing && state("b") == .playing)
+        #expect(session.rows.first?.id == "a")
+        #expect(abs(backend.gains["b"]! - Float(MixModel.defaultShare * 0.1)) < 1e-6)
+    }
+    @Test func removingTheLastAddedDeviceTurnsItOffButIsRemembered() async {
+        await see([a, b]); await toggle("b"); await toggle("b")
+        #expect(!session.isOn && backend.playing.isEmpty)
+        session.setOn(true); await session.settle()
+        #expect(backend.playing == ["a", "b"])
+    }
+    @Test func theMainDeviceCannotBeRemoved() async {
+        await see([a, b]); await toggle("b"); await toggle("a")
+        #expect(backend.playing == ["a", "b"])
+    }
+    @Test func aBrokenNewDeviceLeavesTheOthersPlaying() async {
+        backend.broken = ["c"]
+        await see([a, b, c]); await toggle("b"); await toggle("c")
+        #expect(session.isOn && backend.playing == ["a", "b"] && backend.stops == 0)
+        #expect(state("c") == .failed && state("b") == .playing)
+        backend.broken = []; await toggle("c")
+        #expect(backend.playing == ["a", "b", "c"])
+    }
+    @Test func failingToStartReturnsToNormalPlayback() async {
+        backend.broken = ["b"]
+        await see([a, b]); await toggle("b")
+        #expect(!session.isOn && backend.playing.isEmpty && backend.stops > 0)
+        #expect(state("b") == .failed && state("a") == .idle)
+    }
+    @Test func unpluggedDeviceWaitsAndComesBack() async {
+        await see([a, b, c]); await toggle("b"); await toggle("c")
+        await see([a, c])
+        #expect(backend.playing == ["a", "c"] && state("b") == .waiting)
+        await see([a, b, c])
+        #expect(Set(backend.playing) == ["a", "b", "c"] && state("b") == .playing)
+    }
+    @Test func waitingForTheOnlyAddedDeviceUsesPlainPlayback() async {
+        await see([a, b]); await toggle("b"); await see([a])
+        #expect(session.isOn && backend.playing.isEmpty && state("b") == .waiting)
+        await see([a, b])
+        #expect(backend.playing == ["a", "b"])
+    }
+    @Test func losingTheMainDeviceContinuesOnTheNewOne() async {
+        await see([a, b, c]); await toggle("b"); await toggle("c")
+        await see([b, c], main: "b")
+        #expect(backend.playing == ["b", "c"])
+    }
+    @Test func losingTheMainDeviceOfTwoTurnsItOff() async {
+        await see([a, b]); await toggle("b"); await see([b], main: "b")
+        #expect(!session.isOn && backend.playing.isEmpty)
+    }
+    @Test func choosingAnotherMemberInMacOSSwapsThem() async {
+        await see([a, b]); await toggle("b"); await see([a, b], main: "b")
+        #expect(session.isOn && backend.playing == ["b", "a"])
+    }
+    @Test func choosingAnOutsiderInMacOSReplacesTheMain() async {
+        await see([a, b, c]); await toggle("b"); await see([a, b, c], main: "c")
+        #expect(backend.playing == ["c", "b"])
+    }
+    @Test func aUserMadeDeviceAsOutputTurnsItOffAndExplains() async {
+        await see([a, b]); await toggle("b"); await see([a, b], main: "multi", name: "Multi")
+        #expect(!session.isOn && backend.playing.isEmpty)
+        #expect(session.notice == .unsupportedOutput("Multi"))
+        await toggle("b"); session.setOn(true); await session.settle()
+        #expect(backend.playing.isEmpty)
+    }
+    @Test func sampleRateChangeAndWakeRebuildOnce() async {
+        await see([a, b]); await toggle("b")
+        var faster = b; faster.rate = 96000
+        await see([a, faster]); #expect(backend.starts.count == 2)
+        await see([a, faster]); #expect(backend.starts.count == 2)
+        session.rebuild(); await session.settle(); #expect(backend.starts.count == 3)
+    }
+    @Test func volumeChangesDoNotRebuild() async {
+        await see([a, b]); await toggle("b"); session.setShare(1, of: "b")
+        var quieter = a; quieter.volume = 0.2; quieter.decibels = -40
+        await see([quieter, b])
+        #expect(backend.starts.count == 1)
+        #expect(abs(backend.gains["b"]! - 0.01) < 1e-6)
+    }
+    @Test func refusedPermissionNeverTouchesTheAudio() async {
+        backend.isPermissionDenied = true
+        await see([a, b]); await toggle("b")
+        #expect(!session.isOn && backend.starts.isEmpty && session.notice == .permission)
+        backend.isPermissionDenied = false; session.recheckPermission()
+        #expect(session.notice == .none)
+    }
+    @Test func rapidTogglingEndsInTheLastState() async {
+        await see([a, b, c])
+        for _ in 0..<5 { session.toggle("b"); session.toggle("c") }
+        await session.settle()
+        #expect(Set(backend.playing) == ["a", "b", "c"])
+        session.setOn(false); session.setOn(true); session.setOn(false); await session.settle()
+        #expect(backend.playing.isEmpty)
+    }
+    @Test func quietDeviceIsFlaggedAndOnlyRaisedOnRequest() async {
+        var quiet = b; quiet.volume = 0.12
+        await see([a, quiet]); await toggle("b")
+        #expect(session.rows.first { $0.id == "b" }!.isTooQuiet && backend.volumes.isEmpty)
+        session.raiseVolume(of: "b")
+        #expect(backend.volumes == ["b": 0.5])
+    }
+    @Test func preferencesSurviveAFileRoundTripAndGarbage() throws {
+        let url = URL.temporaryDirectory.appending(path: "otowake-\(UUID().uuidString)/settings.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let file = FileStore(url: url)
+        var p = Preferences(); p.combination = ["b"]; p.shares = ["b": 0.4]
+        file.save(p); #expect(file.load() == p)
+        try Data("nope".utf8).write(to: url); #expect(file.load() == Preferences())
+    }
+}
