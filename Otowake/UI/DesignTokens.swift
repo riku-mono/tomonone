@@ -10,7 +10,10 @@ enum Tokens {
     static let switchSize = CGSize(width: 36, height: 20), switchKnob = CGSize(width: 21, height: 16)
     static let buttonHeight: CGFloat = 28, muteTarget: CGFloat = 40
     static let maxVisibleRows = 6
-    static let shadowMargin: CGFloat = 32, windowHeight: CGFloat = 520, menuBarGap: CGFloat = 6
+    static let popoverWidth: CGFloat = 252, popoverGap: CGFloat = 10, popoverLift: CGFloat = 8
+    static let thinBar: CGFloat = 4, knob: CGFloat = 12, moreTarget: CGFloat = 24
+    static let welcomeWidth: CGFloat = 380, settingsWidth: CGFloat = 400, windowPadding: CGFloat = 28
+    static let shadowMargin: CGFloat = 32, windowHeight: CGFloat = 600, menuBarGap: CGFloat = 6
 
     static let name = Font.system(size: 13, weight: .medium)
     static let detail = Font.system(size: 11).monospacedDigit()

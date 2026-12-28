@@ -15,12 +15,12 @@ final class PanelController: NSObject {
 
     init(state: PanelState) {
         self.state = state
-        let size = NSSize(width: Tokens.panelWidth + Tokens.shadowMargin * 2, height: Tokens.windowHeight)
+        let size = NSSize(width: Tokens.popoverWidth + Tokens.popoverGap + Tokens.panelWidth + Tokens.shadowMargin * 2, height: Tokens.windowHeight)
         panel = Panel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         super.init()
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = false
         panel.level = .popUpMenu; panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; panel.animationBehavior = .none
-        let host = NSHostingView(rootView: PanelView(state: state).padding(.top, Tokens.menuBarGap).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top))
+        let host = NSHostingView(rootView: PanelCanvas(state: state).padding(.top, Tokens.menuBarGap).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top))
         host.sizingOptions = []; host.frame.size = size
         panel.contentView = host
         host.layoutSubtreeIfNeeded()   // so that the first click is fast too
@@ -47,11 +47,11 @@ final class PanelController: NSObject {
         else if panel.isVisible { close() } else { open() }
     }
     func open() {
-        guard let window = item.button?.window, let screen = window.screen ?? NSScreen.main else { return }
+        guard !panel.isVisible, let window = item.button?.window, let screen = window.screen ?? NSScreen.main else { return }
         session.recheckPermission()
         let edge: CGFloat = 8
         let left = min(max(window.frame.midX - Tokens.panelWidth / 2, screen.visibleFrame.minX + edge), screen.visibleFrame.maxX - Tokens.panelWidth - edge)
-        panel.setFrameTopLeftPoint(NSPoint(x: left - Tokens.shadowMargin, y: window.frame.minY))
+        panel.setFrameTopLeftPoint(NSPoint(x: left - Tokens.shadowMargin - Tokens.popoverWidth - Tokens.popoverGap, y: window.frame.minY))
         panel.makeKeyAndOrderFront(nil)
         item.button?.highlight(true)
         outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in MainActor.assumeIsolated { self?.close() } }
@@ -75,9 +75,16 @@ final class PanelController: NSObject {
             return true
         }
         guard event.window === panel else { return false }
-        if event.keyCode == 53 { close(); return true }
+        if panel.firstResponder is NSText {   // naming a preset
+            if event.keyCode == 53 { state.renaming = nil; return true }
+            return false
+        }
+        if event.keyCode == 53 {
+            if state.popover != nil { animate(Tokens.hoverFade) { state.closePopover() } } else { close() }
+            return true
+        }
         // Command-Q only closes the panel: stopping the sound by accident would be worse.
         if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers == "q" { close(); return true }
-        return state.key(event.keyCode, event.modifierFlags)
+        return state.key(event.keyCode, event.charactersIgnoringModifiers ?? "", event.modifierFlags)
     }
 }

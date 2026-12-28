@@ -26,6 +26,16 @@ struct DeviceCheck {
         await pause(3)
         var s = engine.stats()
         expect(s.callbacks > 100 && s.jumps == 0 && s.badLayout == 0, "callbacks \(s.callbacks), jumps \(s.jumps), bad \(s.badLayout), worst gap \(s.maxGapMs) ms, peak \(s.tapPeak)")
+        if let main = session.main {
+            session.setShare(0.05, of: main.id)
+            session.setOffset(180, of: other.id); session.setClicking(true); await pause(2.5)
+            s = engine.stats()
+            expect(session.isClicking && s.jumps == 0 && s.badLayout == 0, "delayed clicks run: worst work \(s.maxWorkMs) ms")
+            session.setClicking(false); await pause(0.2)
+        }
+        let id = session.addPreset(named: "Check")
+        session.setOn(false); await session.settle(); session.choosePreset(id); await session.settle()
+        expect(session.isOn && session.rows.filter { $0.state == .playing }.count == 2, "a preset starts both devices")
         session.rebuild(); await session.settle(); await pause(1)
         s = engine.stats()
         expect(s.callbacks > 30 && s.badLayout == 0, "rebuilt route runs: callbacks \(s.callbacks)")

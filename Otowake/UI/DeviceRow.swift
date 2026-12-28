@@ -53,7 +53,15 @@ struct DeviceRow: View {
                     Text(verbatim: row.name).font(Tokens.name).lineLimit(1).truncationMode(.tail).help(Text(verbatim: row.name))
                     Spacer(minLength: Tokens.unit)
                     Group {
-                        if playing { Text(verbatim: "\(Int((row.share * 100).rounded()))").contentTransition(.numericText()).padding(.trailing, Tokens.unit) }
+                        if playing {
+                            if state.hovered == row.id || state.popover == row.id {
+                                Button { animate(Tokens.hoverFade) { state.togglePopover(row.id) } } label: {
+                                    Image(systemName: "ellipsis").font(.system(size: 12, weight: .semibold))
+                                        .frame(width: Tokens.moreTarget, height: Tokens.moreTarget).contentShape(.rect)
+                                }.buttonStyle(.plain).padding(.vertical, -Tokens.inset).help("Sync")
+                            }
+                            Text(verbatim: "\(Int((row.share * 100).rounded()))").contentTransition(.numericText()).padding(.trailing, Tokens.unit)
+                        }
                         else if row.state == .idle { Text(row.kind.label) }
                     }.font(Tokens.detail).foregroundStyle(.secondary)
                 }
@@ -103,12 +111,18 @@ struct DeviceRow: View {
                     line.contentShape(.rect).onTapGesture { if row.state == .idle { toggle() } }
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("panel")).minY } action: { state.rowY[row.id] = $0 }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: row.name)).accessibilityValue(spoken)
             .accessibilityAdjustableAction { session.setShare(row.share + ($0 == .increment ? 0.05 : -0.05), of: row.id) }
             .accessibilityAction(named: active ? Text("Remove") : Text("Add"), toggle)
+            .accessibilityAction(named: Text("Sync")) { if playing { state.togglePopover(row.id) } }
+            if row.asksAboutSync {
+                HStack { link("Out of sync?") { animate(Tokens.hoverFade) { state.togglePopover(row.id) } }; Spacer() }
+                    .font(Tokens.detail).frame(height: Tokens.noteHeight).padding(.leading, Tokens.circle + Tokens.inset + Tokens.unit * 2)
+            }
             if row.isTooQuiet {
-                HStack { Text("This device's volume is low").foregroundStyle(.secondary); Spacer(); link("Turn Up") { session.raiseVolume(of: row.id) } }
+                HStack { Text("Its own volume is low").foregroundStyle(.secondary); Spacer(); link("Turn Up") { session.raiseVolume(of: row.id) } }
                     .font(Tokens.detail).frame(height: Tokens.noteHeight)
                     .padding(.leading, Tokens.circle + Tokens.inset + Tokens.unit * 2).padding(.trailing, Tokens.inset + Tokens.unit)
             }

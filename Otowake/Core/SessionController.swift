@@ -5,8 +5,10 @@ import Observation
 protocol AudioBackend: AnyObject {
     /// Plays to `outputs` (the macOS output first), replacing the current route only once the new one runs.
     /// On failure the previous route is left alone.
-    func start(_ outputs: [String], gains: [String: Float]) async throws
-    func setGains(_ gains: [String: Float])
+    func start(_ outputs: [String], levels: [String: Level]) async throws
+    func setLevels(_ levels: [String: Level])
+    /// Replaces the sound with a click every second, to line devices up by ear.
+    func setClicking(_ on: Bool)
     /// Gives playback back to macOS.
     func stop() async
     var isPermissionDenied: Bool { get }
@@ -36,11 +38,15 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         var isMain: Bool
         var isMuted: Bool
         var isTooQuiet: Bool
+        var offset: Double
+        var asksAboutSync = false
     }
 
     private(set) var snapshot = OutputSnapshot()
     private(set) var isOn = false
     private(set) var preferences: Preferences
+    private(set) var isClicking = false
+    private var syncHint: String?
     /// Devices the user added, without the macOS output.
     private var added: [String] = []
     private var failed: Set<String> = []
@@ -79,12 +85,13 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
                 : !isOn || !(isMain || added.contains(d.id)) ? .idle
                 : isMain || applied.contains(d.id) ? .playing : .starting
             return Row(id: d.id, name: d.name, kind: d.kind, state: state, share: share(of: d.id), isMain: isMain,
-                       isMuted: muted.contains(d.id), isTooQuiet: state == .playing && !isMain && MixModel.isTooQuiet(d))
+                       isMuted: muted.contains(d.id), isTooQuiet: state == .playing && !isMain && MixModel.isTooQuiet(d), offset: offset(of: d.id),
+                       asksAboutSync: state == .playing && syncHint == d.id)
         }
         if isOn {
             for id in added where !snapshot.devices.contains(where: { $0.id == id }) {
                 guard let known = preferences.known[id] else { continue }
-                rows.append(Row(id: id, name: known.name, kind: known.kind, state: .waiting, share: share(of: id), isMain: false, isMuted: false, isTooQuiet: false))
+                rows.append(Row(id: id, name: known.name, kind: known.kind, state: .waiting, share: share(of: id), isMain: false, isMuted: false, isTooQuiet: false, offset: offset(of: id)))
             }
         }
         return rows
@@ -94,6 +101,9 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
     var isMasterMuted: Bool { main?.muted ?? false }
     /// The macOS output starts at 100%, which is how it already sounds. Anything new starts low.
     func share(of id: String) -> Double { preferences.shares[id] ?? (id == snapshot.defaultID ? 1 : MixModel.defaultShare) }
+
+    func offset(of id: String) -> Double { preferences.offsets[id] ?? 0 }
+    var preset: Preset? { preferences.presets.first { $0.id == preferences.presetID } }
 
     // MARK: User actions
 
@@ -119,21 +129,93 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         failed.remove(id)
         if isOn, added.contains(id) {
             added.removeAll { $0 == id }
-            if added.isEmpty { isOn = false } else { remember() }   // keep the last combination for the switch
+            // Removing the last one just turns it off: the switch and the preset keep the combination.
+            if added.isEmpty { isOn = false } else { editPreset { $0.devices.removeAll { $0 == id } }; remember() }
         } else if snapshot.devices.contains(where: { $0.id == id }) {
-            if !isOn { added = [] }
+            // From off, a device starts a new combination instead of rewriting the chosen preset.
+            if !isOn { added = []; preferences.presetID = nil }
+            editPreset { if !$0.devices.contains(id) { $0.devices.append(id) } }
             added.append(id)
             isOn = true
             remember()
+            if snapshot.devices.contains(where: { $0.id == id && $0.kind == .bluetooth }), preferences.hinted.insert(id).inserted {
+                syncHint = id
+                save()
+            }
         }
         reconcile()
     }
 
     func setShare(_ value: Double, of id: String) {
         preferences.shares[id] = MixModel.clamp(value)
-        applyGains()
+        editPreset { if $0.devices.contains(id) { $0.shares[id] = MixModel.clamp(value) } }
+        applyLevels()
         save()
     }
+
+    /// Positive when this device is heard late.
+    func setOffset(_ value: Double, of id: String) {
+        guard value.isFinite else { return }
+        let value = min(max(value.rounded(), MixModel.offsetRange.lowerBound), MixModel.offsetRange.upperBound)
+        preferences.offsets[id] = value
+        editPreset { if $0.devices.contains(id) { $0.offsets[id] = value } }
+        applyLevels()
+        save()
+    }
+    func setVideoFirst(_ on: Bool) { preferences.videoFirst = on; applyLevels(); save() }
+    func setClicking(_ on: Bool) {
+        let on = on && !applied.isEmpty
+        guard on != isClicking else { return }
+        isClicking = on
+        backend.setClicking(on)
+    }
+    func dismissSyncHint() { syncHint = nil }
+
+    // MARK: Presets. The chosen one follows every change, so there is nothing to save.
+
+    func choosePreset(_ id: UUID?) {
+        preferences.presetID = id
+        guard let preset else { preferences.presetID = nil; save(); return }
+        preferences.shares.merge(preset.shares) { $1 }
+        preferences.offsets.merge(preset.offsets) { $1 }
+        guard let main else { save(); return }
+        let others = preset.devices.filter { $0 != main.id }
+        guard !others.isEmpty else { isOn = false; save(); reconcile(); return }
+        failed = []
+        added = others          // whatever is missing shows as waiting and joins later
+        isOn = true
+        remember()
+        reconcile()
+    }
+    @discardableResult func addPreset(named name: String) -> UUID? {
+        guard let main else { return nil }
+        let devices = [main.id] + (isOn ? added : preferences.combination.filter { $0 != main.id })
+        let preset = Preset(name: name, devices: devices,
+                            shares: Dictionary(uniqueKeysWithValues: devices.map { ($0, share(of: $0)) }),
+                            offsets: Dictionary(uniqueKeysWithValues: devices.map { ($0, offset(of: $0)) }))
+        preferences.presets.append(preset)
+        preferences.presetID = preset.id
+        save()
+        return preset.id
+    }
+    func renamePreset(_ id: UUID, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, let i = preferences.presets.firstIndex(where: { $0.id == id }) else { return }
+        preferences.presets[i].name = name
+        save()
+    }
+    func deletePreset(_ id: UUID) {
+        preferences.presets.removeAll { $0.id == id }
+        if preferences.presetID == id { preferences.presetID = nil }
+        save()
+    }
+    private func editPreset(_ change: (inout Preset) -> Void) {
+        guard let i = preferences.presets.firstIndex(where: { $0.id == preferences.presetID }) else { return }
+        change(&preferences.presets[i])
+    }
+
+    func setHotKey(_ key: HotKey?) { preferences.hotKey = key; save() }
+    func setWelcomed() { preferences.welcomed = true; save() }
 
     func setMaster(_ value: Double) {
         guard let main else { return }
@@ -143,14 +225,14 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
             if value > 0, main.muted { backend.setMuted(false, of: main.id) }
         } else {
             preferences.softwareMaster = value
-            applyGains()
+            applyLevels()
             save()
         }
     }
     func toggleMasterMute() { if let main { backend.setMuted(!main.muted, of: main.id) } }
     func toggleMute(_ id: String) {
         if muted.remove(id) == nil { muted.insert(id) }
-        applyGains()
+        applyLevels()
     }
     /// Only ever called from a button the user pressed: we never touch another device's volume on our own.
     func raiseVolume(of id: String) {
@@ -210,7 +292,7 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
     }
 
     private func reconcile() {
-        applyGains()
+        applyLevels()
         if worker != nil { again = true; return }
         worker = Task {
             repeat { again = false; await step() } while again
@@ -225,6 +307,7 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         guard !target.isEmpty else {
             await backend.stop()
             applied = []
+            isClicking = false
             return
         }
         // Settle this before touching the audio: without permission the tap delivers silence while the
@@ -232,10 +315,11 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         guard await backend.requestPermission() else { await deny(); return }
         guard target == desired else { again = true; return }   // things may have changed while the question was open
         do {
-            try await backend.start(target, gains: gains(for: target))
+            try await backend.start(target, levels: levels(for: target))
             applied = target
+            if isClicking { backend.setClicking(true) }   // a new route starts without it
             appliedRates = Dictionary(uniqueKeysWithValues: snapshot.devices.map { ($0.id, $0.rate) })
-            applyGains()
+            applyLevels()
         } catch {
             let new = target.filter { !applied.contains($0) && $0 != snapshot.defaultID }
             if new.isEmpty || !applied.contains(where: { $0 == snapshot.defaultID }) {
@@ -259,15 +343,19 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         permissionDenied = true
     }
 
-    private func gains(for ids: [String]) -> [String: Float] {
+    private func levels(for ids: [String]) -> [String: Level] {
         guard let main else { return [:] }
+        let delays = preferences.videoFirst ? [:] : MixModel.delays(Dictionary(uniqueKeysWithValues: ids.map { ($0, offset(of: $0)) }))
         return Dictionary(uniqueKeysWithValues: ids.compactMap { id in
             snapshot.devices.first { $0.id == id }.map {
-                (id, MixModel.gain(for: $0, main: main, share: share(of: id), muted: muted.contains(id), software: preferences.softwareMaster))
+                (id, Level(gain: MixModel.gain(for: $0, main: main, share: share(of: id), muted: muted.contains(id), software: preferences.softwareMaster),
+                           delay: Float(delays[id] ?? 0)))
             }
         })
     }
-    private func applyGains() { if !applied.isEmpty { backend.setGains(gains(for: applied)) } }
+    private func applyLevels() {
+        if applied.isEmpty { isClicking = false } else { backend.setLevels(levels(for: applied)) }
+    }
     private func remember() { preferences.combination = added; save() }
     private func save() { store.save(preferences) }
 }

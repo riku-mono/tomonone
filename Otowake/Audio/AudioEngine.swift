@@ -14,12 +14,12 @@ private nonisolated final class Route {
     private var proc: AudioDeviceIOProcID?
     private(set) var mixer: OpaquePointer?
 
-    init(_ outputs: [String], gains: [String: Float]) throws {
+    init(_ outputs: [String], levels: [String: Level]) throws {
         self.outputs = outputs
-        do { try build(gains) } catch { stop(); throw error }
+        do { try build(levels) } catch { stop(); throw error }
     }
 
-    private func build(_ gains: [String: Float]) throws {
+    private func build(_ levels: [String: Level]) throws {
         var pid = getpid(), me = AudioObjectID(0), n = UInt32(MemoryLayout<AudioObjectID>.size)
         var translate = AudioObjectID.address(kAudioHardwarePropertyTranslatePIDToProcessObject)
         try check(AudioObjectGetPropertyData(.system, &translate, UInt32(MemoryLayout<pid_t>.size), &pid, &n, &me), "own process")
@@ -73,16 +73,21 @@ private nonisolated final class Route {
             rt_map(mixer, Int32(i), left.0, left.1, right.0, right.1)
             first += count
         }
-        setGains(gains)
+        setLevels(levels)
         try check(AudioDeviceCreateIOProcID(aggregate, rt_ioproc, UnsafeMutableRawPointer(mixer), &proc), "create IOProc")
         try check(AudioDeviceStart(aggregate, proc), "start")
     }
 
-    func setGains(_ gains: [String: Float]) {
+    func setLevels(_ levels: [String: Level]) {
         guard let mixer else { return }
         // A missing gain means silence, never full volume.
-        for (i, uid) in outputs.enumerated() { rt_set_gain(mixer, Int32(i), gains[uid] ?? 0) }
+        for (i, uid) in outputs.enumerated() {
+            rt_set_gain(mixer, Int32(i), levels[uid]?.gain ?? 0)
+            rt_set_delay_ms(mixer, Int32(i), levels[uid]?.delay ?? 0)
+        }
     }
+
+    func setClicking(_ on: Bool) { if let mixer { rt_set_click(mixer, on) } }
 
     /// Once nothing reads the tap, macOS plays the original sound again.
     func stop() {
@@ -102,12 +107,12 @@ nonisolated final class AudioEngine: @unchecked Sendable {
     private var route: Route?            // queue only
     private var timer: DispatchSourceTimer?
 
-    func start(_ outputs: [String], gains: [String: Float]) async throws {
+    func start(_ outputs: [String], levels: [String: Level]) async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             queue.async {
                 do {
                     // The old route keeps playing until the new one runs, so changes never fall back to full volume.
-                    let new = try Route(outputs, gains: gains)
+                    let new = try Route(outputs, levels: levels)
                     self.route?.stop()
                     self.route = new
                     self.watch()
@@ -119,7 +124,8 @@ nonisolated final class AudioEngine: @unchecked Sendable {
             }
         }
     }
-    func setGains(_ gains: [String: Float]) { queue.async { self.route?.setGains(gains) } }
+    func setLevels(_ levels: [String: Level]) { queue.async { self.route?.setLevels(levels) } }
+    func setClicking(_ on: Bool) { queue.async { self.route?.setClicking(on) } }
     func stop() async { await withCheckedContinuation { done in queue.async { self.tearDown(); done.resume() } } }
     /// For quitting: returns once playback belongs to macOS again.
     func stopNow() { queue.sync { tearDown() } }
@@ -173,8 +179,9 @@ final class LiveBackend: AudioBackend {
     let engine = AudioEngine()
     let catalog: DeviceCatalog
     init(catalog: DeviceCatalog) { self.catalog = catalog }
-    func start(_ outputs: [String], gains: [String: Float]) async throws { try await engine.start(outputs, gains: gains) }
-    func setGains(_ gains: [String: Float]) { engine.setGains(gains) }
+    func start(_ outputs: [String], levels: [String: Level]) async throws { try await engine.start(outputs, levels: levels) }
+    func setLevels(_ levels: [String: Level]) { engine.setLevels(levels) }
+    func setClicking(_ on: Bool) { engine.setClicking(on) }
     func stop() async { await engine.stop() }
     var isPermissionDenied: Bool { CapturePermission.isDenied }
     func requestPermission() async -> Bool { await CapturePermission.request() }

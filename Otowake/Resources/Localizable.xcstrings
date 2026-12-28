@@ -2,6 +2,16 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%lld ms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ms"
+          }
+        }
+      }
+    },
     "Add": {
       "localizations": {
         "ja": {
@@ -62,12 +72,32 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "消去"
+          }
+        }
+      }
+    },
     "Connect another device to play on both": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "もう 1 台つなぐと、同時に鳴らせます"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
           }
         }
       }
@@ -82,12 +112,92 @@
         }
       }
     },
+    "Couldn't start. Open Otowake to see why.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始められませんでした。Otowake を開いて確認してください。"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Device": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "モニター"
+          }
+        }
+      }
+    },
+    "Early": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早い"
+          }
+        }
+      }
+    },
+    "Hear your Mac on several devices at once": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac の音を、いくつものデバイスで同時に"
+          }
+        }
+      }
+    },
+    "Its own volume is low": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量が小さくなっています"
+          }
+        }
+      }
+    },
+    "Late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅い"
+          }
+        }
+      }
+    },
+    "Match with Clicks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリック音で合わせる"
           }
         }
       }
@@ -118,6 +228,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "消音中"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        }
+      }
+    },
+    "Never delays the sound": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音を遅らせません"
+          }
+        }
+      }
+    },
+    "New Preset": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいプリセット"
+          }
+        }
+      }
+    },
+    "No Preset": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プリセットを使わない"
+          }
+        }
+      }
+    },
+    "Not adjusted": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調整なし"
           }
         }
       }
@@ -172,6 +332,16 @@
         }
       }
     },
+    "Open at login": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に開く"
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "ja": {
@@ -182,12 +352,32 @@
         }
       }
     },
+    "Out of sync?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音がずれていますか？"
+          }
+        }
+      }
+    },
     "Overall volume": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "全体の音量"
+          }
+        }
+      }
+    },
+    "Percent": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "割合（%）"
           }
         }
       }
@@ -212,6 +402,36 @@
         }
       }
     },
+    "Plays on the last combination, or on a preset.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の組み合わせか、プリセットで鳴らします。"
+          }
+        }
+      }
+    },
+    "Preset": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プリセット"
+          }
+        }
+      }
+    },
+    "Press keys…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを押してください"
+          }
+        }
+      }
+    },
     "Quit Otowake": {
       "localizations": {
         "ja": {
@@ -232,12 +452,112 @@
         }
       }
     },
-    "This device's volume is low": {
+    "Rename": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスの音量が小さくなっています"
+            "value": "名前を変更"
+          }
+        }
+      }
+    },
+    "Save as New Preset": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいプリセットとして保存"
+          }
+        }
+      }
+    },
+    "Set Device Volume": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの音量を設定"
+          }
+        }
+      }
+    },
+    "Set Shortcut": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを設定"
+          }
+        }
+      }
+    },
+    "Sets how loud one device plays, relative to the overall volume.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全体の音量に対する、デバイスの割合を設定します。"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定…"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止める"
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音のずれ"
+          }
+        }
+      }
+    },
+    "That device isn't connected.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのデバイスはつながっていません。"
+          }
+        }
+      }
+    },
+    "That shortcut is already taken. Try another one.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのキーはすでに使われています。別のキーを試してください。"
           }
         }
       }
@@ -248,6 +568,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS の出力に選ばれているため、外せません"
+          }
+        }
+      }
+    },
+    "To bring sound to other devices, macOS will ask for “System Audio Recording”. Audio is never saved or sent.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音を届けるために、このあと「システム音声の録音」の許可を求めます。音は保存も送信もしません。"
           }
         }
       }
@@ -272,12 +602,42 @@
         }
       }
     },
+    "Turn Off Play Together": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同時再生をオフ"
+          }
+        }
+      }
+    },
+    "Turn On Play Together": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同時再生をオン"
+          }
+        }
+      }
+    },
     "Turn Up": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "上げる"
+          }
+        }
+      }
+    },
+    "Turn on or off from anywhere": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこからでもオン・オフ"
           }
         }
       }
@@ -302,12 +662,32 @@
         }
       }
     },
+    "Video First": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "映像優先"
+          }
+        }
+      }
+    },
     "Waiting to reconnect": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "再接続を待っています"
+          }
+        }
+      }
+    },
+    "Without “System Audio Recording”, sound can't reach other devices. You can allow it in System Settings.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「システム音声の録音」の許可がないと、ほかのデバイスに音を届けられません。システム設定で許可できます。"
           }
         }
       }

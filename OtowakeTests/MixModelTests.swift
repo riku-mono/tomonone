@@ -32,6 +32,11 @@ struct MixModelTests {
         #expect(gain(monitor, main: monitor, share: 1, software: 0.5) == 0.25)
         #expect(gain(other, main: monitor, share: 0.5, software: 0.5) == 0.125)
     }
+    @Test func everythingWaitsForTheLatest() {
+        #expect(MixModel.delays(["a": 0, "b": 180, "c": -20]) == ["a": 180, "b": 0, "c": 200])
+        #expect(MixModel.delays(["a": 0, "b": 0]) == ["a": 0, "b": 0])
+        #expect(MixModel.delays([:]).isEmpty && MixModel.delays(["a": .nan])["a"] == 0)
+    }
     /// Acceptance 2: 60% -> 0% -> 60% keeps the ratio.
     @Test func ratioSurvivesZero() {
         var m = main

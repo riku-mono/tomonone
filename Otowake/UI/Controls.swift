@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct PowerSwitch: View {
-    let isOn: Bool, action: () -> Void
+    let isOn: Bool
+    var label: LocalizedStringKey = "Play Together"
+    let action: () -> Void
     var body: some View {
         Button(action: action) {
             Capsule().fill(isOn ? Color.accentColor : Tokens.off)
@@ -13,7 +15,7 @@ struct PowerSwitch: View {
                 .padding(.vertical, 2).contentShape(.rect)
         }
         .buttonStyle(.plain).padding(.vertical, -2)
-        .accessibilityLabel("Play Together").accessibilityValue(isOn ? Text("On") : Text("Off"))
+        .accessibilityLabel(label).accessibilityValue(isOn ? Text("On") : Text("Off"))
     }
 }
 
@@ -84,11 +86,38 @@ struct MasterBar: View {
     }
 }
 
+/// Early on the left, late on the right, in sync in the middle.
+struct OffsetBar: View {
+    let value: Double, set: (Double) -> Void
+    private var range: ClosedRange<Double> { MixModel.offsetRange }
+    private var position: Double { (value - range.lowerBound) / (range.upperBound - range.lowerBound) }
+    var body: some View {
+        GeometryReader { g in
+            let x = (g.size.width - Tokens.knob) * position, middle = (g.size.width - Tokens.knob) / 2
+            ZStack(alignment: .leading) {
+                Capsule().fill(Tokens.track).frame(height: Tokens.thinBar)
+                Capsule().fill(Color.accentColor).frame(width: abs(x - middle), height: Tokens.thinBar).offset(x: min(x, middle) + Tokens.knob / 2)
+                Circle().fill(.white).shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5).frame(width: Tokens.knob).offset(x: x)
+            }.frame(maxHeight: .infinity)
+        }
+        .frame(height: Tokens.moreTarget)
+        .modifier(VolumeDrag(value: position, set: { set(range.lowerBound + $0 * (range.upperBound - range.lowerBound)) }))
+        .onTapGesture(count: 2) { animate(Tokens.follow) { set(0) } }
+        .accessibilityElement().accessibilityLabel("Sync").accessibilityValue(Text("\(Int(value)) ms"))
+        .accessibilityAdjustableAction { set(value + ($0 == .increment ? 10 : -10)) }
+    }
+}
+
 struct WideButton: View {
-    let title: LocalizedStringKey, action: () -> Void
+    let title: LocalizedStringKey
+    var symbol: String?
+    let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 12, weight: .medium)).frame(maxWidth: .infinity).frame(height: Tokens.buttonHeight)
+            HStack(spacing: Tokens.inset) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 9)) }
+                Text(title).font(.system(size: 12, weight: .medium))
+            }.frame(maxWidth: .infinity).frame(height: Tokens.buttonHeight)
                 .background(Tokens.track, in: .rect(cornerRadius: Tokens.innerRadius, style: .continuous)).contentShape(.rect)
         }.buttonStyle(.plain)
     }
