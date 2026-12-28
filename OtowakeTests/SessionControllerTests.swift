@@ -11,6 +11,7 @@ final class FakeBackend: AudioBackend {
     var gains: [String: Float] { levels.mapValues(\.gain) }
     var delays: [String: Float] { levels.mapValues(\.delay) }
     var clicking = false
+    var chimes: [String] = []
     var broken: Set<String> = []
     var isPermissionDenied = false
     var volumes: [String: Double] = [:]
@@ -23,6 +24,7 @@ final class FakeBackend: AudioBackend {
     }
     func setLevels(_ levels: [String: Level]) { self.levels = levels }
     func setClicking(_ on: Bool) { clicking = on }
+    func chime(_ id: String) { chimes.append(id) }
     func requestPermission() async -> Bool { await Task.yield(); return !isPermissionDenied }
     func stop() async { stops += 1; playing = [] }
     func setVolume(_ volume: Double, of id: String) { volumes[id] = volume }
@@ -212,6 +214,25 @@ struct SessionControllerTests {
         session.renamePreset(id, to: "  "); #expect(session.preset?.name == "One")
         session.renamePreset(id, to: " Two "); #expect(session.preset?.name == "Two")
         session.deletePreset(id); #expect(session.preset == nil && session.isOn)
+    }
+    @Test func aDeviceConfirmsItselfOnlyTheFirstTime() async {
+        await see([a, b, c]); await toggle("b")
+        #expect(backend.chimes == ["b"])
+        await toggle("b"); await toggle("b"); session.rebuild(); await session.settle()
+        #expect(backend.chimes == ["b"])
+        await toggle("c")
+        #expect(backend.chimes == ["b", "c"] && store.value.introduced == ["b", "c"])
+    }
+    @Test func aFailedOrMutedStartDoesNotUseUpTheConfirmation() async {
+        backend.broken = ["b"]
+        await see([a, b]); await toggle("b")
+        #expect(backend.chimes.isEmpty)
+        backend.broken = []
+        var silent = a; silent.muted = true
+        await see([silent, b]); await toggle("b")
+        #expect(session.isOn && backend.chimes.isEmpty)
+        await toggle("b"); await see([a, b]); await toggle("b")
+        #expect(backend.chimes == ["b"])
     }
     @Test func settingsFromM1AreKept() throws {
         let old = #"{"combination":["b"],"shares":{"b":0.4},"known":{"b":{"name":"B","kind":"usb"}},"softwareMaster":0.3}"#

@@ -6,7 +6,7 @@ import Testing
 struct RealtimeTests {
     static let rate = 48000.0
     /// Feeds a constant level and returns the left and right samples of each output.
-    func run(_ outputs: Int, gains: [Float], frames: Int, input: Float = 0.5, inputChannels: UInt32 = 2, delay: Float = 0, mono: Bool = false, click: Bool = false) -> [[Float]] {
+    func run(_ outputs: Int, gains: [Float], frames: Int, input: Float = 0.5, inputChannels: UInt32 = 2, delay: Float = 0, mono: Bool = false, click: Bool = false, chime: Int32? = nil) -> [[Float]] {
         let m = rt_create(Self.rate, Int32(outputs))!
         defer { rt_destroy(m) }
         for o in 0..<outputs {
@@ -14,6 +14,7 @@ struct RealtimeTests {
             rt_set_gain(m, Int32(o), gains[o]); rt_set_delay_ms(m, Int32(o), delay)
         }
         rt_set_click(m, click)
+        if let chime { rt_chime(m, chime) }
         let width = mono ? 1 : 2, block = 512
         var result = [[Float]](repeating: [], count: outputs)
         var source = [Float](repeating: input, count: block * Int(inputChannels))
@@ -61,6 +62,17 @@ struct RealtimeTests {
         let left = stride(from: 48000 * 2, to: s.count, by: 2).map { s[$0] }   // after the ramp
         #expect(left.map(abs).max()! > 0.05 && left.map(abs).max()! <= 0.25)
         #expect(left.filter { abs($0) > 0.001 }.count < 2000)   // silence in between, no music
+    }
+    @Test func theConfirmationPlaysOnceFromOneOutputAtItsGain() {
+        let s = run(2, gains: [1, 0.2], frames: 96256, input: 0, chime: 1)
+        #expect(s[0].allSatisfy { $0 == 0 })
+        let peak = s[1].map(abs).max()!
+        #expect(peak > 0.01 && peak <= 0.25 * 0.2)
+        #expect(s[1].prefix(2 * 23000).allSatisfy { $0 == 0 })          // waits for the ramp
+        #expect(s[1].suffix(2 * 19000).allSatisfy { $0 == 0 })          // and ends
+        #expect(zip(s[1].enumerated().filter { $0.offset % 2 == 0 }, s[1].enumerated().filter { $0.offset % 2 == 0 }.dropFirst()).allSatisfy { abs($1.element - $0.element) < 0.01 })   // no pops
+        #expect(run(1, gains: [0], frames: 96256, input: 0, chime: 0)[0].allSatisfy { $0 == 0 })
+        #expect(run(1, gains: [1], frames: 96256, input: 1, chime: 0)[0].allSatisfy { $0 <= 1 })
     }
     @Test func rejectsNonsense() { #expect(rt_create(0, 1) == nil && rt_create(48000, 0) == nil && rt_create(48000, 99) == nil) }
 }

@@ -9,6 +9,8 @@ protocol AudioBackend: AnyObject {
     func setLevels(_ levels: [String: Level])
     /// Replaces the sound with a click every second, to line devices up by ear.
     func setClicking(_ on: Bool)
+    /// A short confirmation sound from one device, at the level it already has.
+    func chime(_ id: String)
     /// Gives playback back to macOS.
     func stop() async
     var isPermissionDenied: Bool { get }
@@ -316,6 +318,7 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
         guard target == desired else { again = true; return }   // things may have changed while the question was open
         do {
             try await backend.start(target, levels: levels(for: target))
+            introduce(target.filter { $0 != snapshot.defaultID && !applied.contains($0) })
             applied = target
             if isClicking { backend.setClicking(true) }   // a new route starts without it
             appliedRates = Dictionary(uniqueKeysWithValues: snapshot.devices.map { ($0.id, $0.rate) })
@@ -334,6 +337,15 @@ nonisolated struct OutputSnapshot: Equatable, Sendable {
             }
             again = true
         }
+    }
+
+    /// The first time a device joins, it says so itself. Later that would only disturb the music.
+    private func introduce(_ ids: [String]) {
+        let new = ids.filter { !preferences.introduced.contains($0) && !muted.contains($0) }
+        guard !new.isEmpty, !isMasterMuted, !isClicking else { return }
+        new.forEach(backend.chime)
+        preferences.introduced.formUnion(new)
+        save()
     }
 
     private func deny() async {
