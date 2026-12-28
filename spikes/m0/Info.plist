@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>me.riku-mono.m0probe</string>
+<key>CFBundleName</key><string>DualAudio M0</string>
+<key>CFBundleExecutable</key><string>M0Probe</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.0.1</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>27.0</string>
+<key>NSAudioCaptureUsageDescription</key><string>Mac の音を複数のデバイスへ同時に流す検証に使います。音は保存も送信もしません。</string>
+</dict></plist>
