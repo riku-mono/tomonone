@@ -6,6 +6,7 @@ private final class PreviewBackend: AudioBackend {
     func start(_ outputs: [String], levels: [String: Level]) async throws { if outputs.contains(where: broken.contains) { throw CancellationError() } }
     func setLevels(_ levels: [String: Level]) {}
     func setClicking(_ on: Bool) {}
+    func chime(_ id: String) {}
     func stop() async {}
     func requestPermission() async -> Bool { !isPermissionDenied }
     func setVolume(_ volume: Double, of id: String) {}

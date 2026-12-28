@@ -32,6 +32,8 @@ nonisolated struct Preferences: Codable, Equatable, Sendable {
     var videoFirst = false
     /// Bluetooth devices that already got the "out of sync?" hint.
     var hinted: Set<String> = []
+    /// Devices that already played the confirmation sound.
+    var introduced: Set<String> = []
     var hotKey: HotKey?
     var welcomed = false
 }
@@ -44,7 +46,7 @@ nonisolated extension Preferences {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decodeIfPresent(T.self, forKey: key) { value = v } }
         read(.combination, &combination); read(.shares, &shares); read(.offsets, &offsets); read(.known, &known)
         read(.softwareMaster, &softwareMaster); read(.presets, &presets); read(.videoFirst, &videoFirst)
-        read(.hinted, &hinted); read(.welcomed, &welcomed)
+        read(.hinted, &hinted); read(.introduced, &introduced); read(.welcomed, &welcomed)
         presetID = try? c.decodeIfPresent(UUID.self, forKey: .presetID)
         hotKey = try? c.decodeIfPresent(HotKey.self, forKey: .hotKey)
     }

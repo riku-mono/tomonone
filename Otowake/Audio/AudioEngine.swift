@@ -87,6 +87,7 @@ private nonisolated final class Route {
         }
     }
 
+    func chime(_ uid: String) { if let mixer, let i = outputs.firstIndex(of: uid) { rt_chime(mixer, Int32(i)) } }
     func setClicking(_ on: Bool) { if let mixer { rt_set_click(mixer, on) } }
 
     /// Once nothing reads the tap, macOS plays the original sound again.
@@ -125,6 +126,7 @@ nonisolated final class AudioEngine: @unchecked Sendable {
         }
     }
     func setLevels(_ levels: [String: Level]) { queue.async { self.route?.setLevels(levels) } }
+    func chime(_ uid: String) { queue.async { self.route?.chime(uid) } }
     func setClicking(_ on: Bool) { queue.async { self.route?.setClicking(on) } }
     func stop() async { await withCheckedContinuation { done in queue.async { self.tearDown(); done.resume() } } }
     /// For quitting: returns once playback belongs to macOS again.
@@ -181,6 +183,7 @@ final class LiveBackend: AudioBackend {
     init(catalog: DeviceCatalog) { self.catalog = catalog }
     func start(_ outputs: [String], levels: [String: Level]) async throws { try await engine.start(outputs, levels: levels) }
     func setLevels(_ levels: [String: Level]) { engine.setLevels(levels) }
+    func chime(_ id: String) { engine.chime(id) }
     func setClicking(_ on: Bool) { engine.setClicking(on) }
     func stop() async { await engine.stop() }
     var isPermissionDenied: Bool { CapturePermission.isDenied }

@@ -13,6 +13,8 @@ typedef struct {
     _Atomic int targetDelay;
     int lb, lc, rb, rc;
     float gain;
+    _Atomic bool chime;           // requested
+    uint32_t chimeLeft;           // frames still to play
     int delay, nextDelay, fade;   // fade > 0: crossfading from delay to nextDelay
 } Output;
 
@@ -69,6 +71,7 @@ void rt_set_delay_ms(RTMixer *m, int o, float ms) {
     if (o >= 0 && o < m->count) atomic_store(&m->outputs[o].targetDelay, ms > 0 ? (int)(fminf(ms, 1000) * m->rate / 1000) : 0);
 }
 void rt_set_click(RTMixer *m, bool on) { atomic_store(&m->click, on); }
+void rt_chime(RTMixer *m, int o) { if (o >= 0 && o < m->count) atomic_store(&m->outputs[o].chime, true); }
 void rt_read_stats(RTMixer *m, RTStats *s) {
     s->callbacks = atomic_load(&m->callbacks);
     s->jumps = atomic_load(&m->jumps);
@@ -83,6 +86,19 @@ static inline float tick(RTMixer *m) {
     float t = (float)m->clickPhase / (float)m->rate;
     if (++m->clickPhase >= (uint32_t)m->rate) m->clickPhase = 0;
     return t < 0.03f ? 0.25f * sinf(2 * (float)M_PI * 1500 * t) * expf(-t * 200) : 0;
+}
+
+#define CHIME_WAIT 0.5f      // a new output needs this long to reach its gain
+#define CHIME_SECONDS 1.6f
+/// Two rising notes, never louder than -12 dBFS together. t: seconds since the request.
+static inline float chime(float t) {
+    float v = 0;
+    const float start[2] = {CHIME_WAIT, CHIME_WAIT + 0.16f}, pitch[2] = {784, 1175};
+    for (int i = 0; i < 2; i++) {
+        float s = t - start[i];
+        if (s > 0) v += 0.14f * sinf(2 * (float)M_PI * pitch[i] * s) * fminf(s / 0.008f, 1) * expf(-s * 7);
+    }
+    return v * fminf((CHIME_SECONDS - t) / 0.05f, 1);
 }
 
 static float *channel(AudioBufferList *out, int b, int c, UInt32 frames, UInt32 *stride) {
@@ -140,6 +156,8 @@ OSStatus rt_ioproc(AudioObjectID device, const AudioTimeStamp *now, const AudioB
         if (!left || (d->rb >= 0 && !right)) { count_one(&m->badLayout); continue; }
         float target = atomic_load_explicit(&d->targetGain, memory_order_relaxed);
         int want = atomic_load_explicit(&d->targetDelay, memory_order_relaxed);
+        uint32_t chimeFrames = (uint32_t)(CHIME_SECONDS * m->rate);
+        if (atomic_exchange_explicit(&d->chime, false, memory_order_relaxed)) d->chimeLeft = chimeFrames;
         for (UInt32 i = 0; i < n; i++) {
             if (d->fade == 0 && want != d->delay) { d->nextDelay = want; d->fade = m->fadeFrames; }
             uint64_t a = ((m->write + i - (uint64_t)d->delay) & MASK) * 2;
@@ -150,6 +168,10 @@ OSStatus rt_ioproc(AudioObjectID device, const AudioTimeStamp *now, const AudioB
                 l = l * k + m->ring[b] * (1 - k);
                 r = r * k + m->ring[b + 1] * (1 - k);
                 if (--d->fade == 0) d->delay = d->nextDelay;
+            }
+            if (d->chimeLeft > 0) {
+                float c = chime((float)(chimeFrames - d->chimeLeft--) / (float)m->rate);
+                l = safe(l + c); r = safe(r + c);
             }
             if (d->gain < target) d->gain = fminf(target, d->gain + m->gainStep);
             else if (d->gain > target) d->gain = fmaxf(target, d->gain - m->gainStep);
