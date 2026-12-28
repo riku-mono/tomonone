@@ -6,13 +6,14 @@ import Testing
 struct RealtimeTests {
     static let rate = 48000.0
     /// Feeds a constant level and returns the left and right samples of each output.
-    func run(_ outputs: Int, gains: [Float], frames: Int, input: Float = 0.5, inputChannels: UInt32 = 2, delay: Float = 0, mono: Bool = false) -> [[Float]] {
+    func run(_ outputs: Int, gains: [Float], frames: Int, input: Float = 0.5, inputChannels: UInt32 = 2, delay: Float = 0, mono: Bool = false, click: Bool = false) -> [[Float]] {
         let m = rt_create(Self.rate, Int32(outputs))!
         defer { rt_destroy(m) }
         for o in 0..<outputs {
             rt_map(m, Int32(o), Int32(o), 0, mono ? -1 : Int32(o), mono ? 0 : 1)
             rt_set_gain(m, Int32(o), gains[o]); rt_set_delay_ms(m, Int32(o), delay)
         }
+        rt_set_click(m, click)
         let width = mono ? 1 : 2, block = 512
         var result = [[Float]](repeating: [], count: outputs)
         var source = [Float](repeating: input, count: block * Int(inputChannels))
@@ -54,6 +55,12 @@ struct RealtimeTests {
     @Test func delayHoldsTheSoundBack() {
         let s = run(1, gains: [1], frames: 60000, delay: 500)[0]
         #expect(s[2 * 20000] == 0 && s.last == 0.5)
+    }
+    @Test func clicksReplaceTheSound() {
+        let s = run(1, gains: [1], frames: 96000, click: true)[0]
+        let left = stride(from: 48000 * 2, to: s.count, by: 2).map { s[$0] }   // after the ramp
+        #expect(left.map(abs).max()! > 0.05 && left.map(abs).max()! <= 0.25)
+        #expect(left.filter { abs($0) > 0.001 }.count < 2000)   // silence in between, no music
     }
     @Test func rejectsNonsense() { #expect(rt_create(0, 1) == nil && rt_create(48000, 0) == nil && rt_create(48000, 99) == nil) }
 }

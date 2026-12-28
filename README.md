@@ -14,6 +14,7 @@
 ## What it aims to do
 
 - Play to two or more outputs at the same time: built-in, USB, HDMI / DisplayPort and Bluetooth
+- Save combinations as presets, and control them from Shortcuts
 - Keep the balance between devices while the usual volume keys change the overall volume
 - Line up devices that sound late, such as Bluetooth speakers
 - Leave nothing behind: your Mac's sound settings stay as they were

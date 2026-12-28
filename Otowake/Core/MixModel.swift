@@ -14,6 +14,9 @@ nonisolated struct OutputDevice: Equatable, Identifiable, Sendable {
     var rate = 48000.0
 }
 
+/// How one output plays.
+nonisolated struct Level: Equatable, Sendable { var gain: Float = 0; var delay: Float = 0 }
+
 /// SPEC 4.3. The overall volume M belongs to the macOS output; every device plays at M × its share.
 nonisolated enum MixModel {
     static let defaultShare = 0.3
@@ -36,6 +39,14 @@ nonisolated enum MixModel {
         guard let m = master(of: main, software: software) else { return 0 }
         return Float(clamp(share) * m)
     }
+
+    /// SPEC 4.4. `offsets` say how late each device is heard, in ms (negative: early).
+    /// Sound can only be held back, so everything waits for the latest device.
+    static func delays(_ offsets: [String: Double]) -> [String: Double] {
+        let latest = offsets.values.filter(\.isFinite).max() ?? 0
+        return offsets.mapValues { $0.isFinite ? min(max(latest - $0, 0), 1000) : 0 }
+    }
+    static let offsetRange = -500.0...500.0
 
     static func isTooQuiet(_ device: OutputDevice) -> Bool { device.muted || (device.volume ?? 1) < quietVolume }
     static func clamp(_ v: Double) -> Double { v.isFinite ? min(max(v, 0), 1) : 0 }

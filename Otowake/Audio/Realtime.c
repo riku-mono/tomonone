@@ -26,6 +26,9 @@ struct RTMixer {
     Output outputs[RT_MAX_OUTPUTS];
     _Atomic uint64_t callbacks, jumps, badLayout;
     _Atomic float tapPeak, maxGap, maxWork;
+    _Atomic bool click;
+    float input;          // 1: the captured sound, 0: clicks
+    uint32_t clickPhase;  // frames since the last click
 };
 
 static inline void keep_max(_Atomic float *slot, float v) {
@@ -48,6 +51,7 @@ RTMixer *rt_create(double rate, int count) {
     m->count = count;
     m->gainStep = (float)(1.0 / (0.5 * rate));
     m->fadeFrames = (int)(0.02 * rate);
+    m->input = 1;
     for (int i = 0; i < RT_MAX_OUTPUTS; i++) m->outputs[i].lb = m->outputs[i].rb = -1;
     return m;
 }
@@ -64,6 +68,7 @@ void rt_set_gain(RTMixer *m, int o, float g) {
 void rt_set_delay_ms(RTMixer *m, int o, float ms) {
     if (o >= 0 && o < m->count) atomic_store(&m->outputs[o].targetDelay, ms > 0 ? (int)(fminf(ms, 1000) * m->rate / 1000) : 0);
 }
+void rt_set_click(RTMixer *m, bool on) { atomic_store(&m->click, on); }
 void rt_read_stats(RTMixer *m, RTStats *s) {
     s->callbacks = atomic_load(&m->callbacks);
     s->jumps = atomic_load(&m->jumps);
@@ -71,6 +76,13 @@ void rt_read_stats(RTMixer *m, RTStats *s) {
     s->tapPeak = atomic_exchange(&m->tapPeak, 0);
     s->maxGapMs = atomic_exchange(&m->maxGap, 0);
     s->maxWorkMs = atomic_exchange(&m->maxWork, 0);
+}
+
+/// A short, soft tick: sharp enough to compare two speakers, never louder than -12 dBFS.
+static inline float tick(RTMixer *m) {
+    float t = (float)m->clickPhase / (float)m->rate;
+    if (++m->clickPhase >= (uint32_t)m->rate) m->clickPhase = 0;
+    return t < 0.03f ? 0.25f * sinf(2 * (float)M_PI * 1500 * t) * expf(-t * 200) : 0;
 }
 
 static float *channel(AudioBufferList *out, int b, int c, UInt32 frames, UInt32 *stride) {
@@ -103,12 +115,20 @@ OSStatus rt_ioproc(AudioObjectID device, const AudioTimeStamp *now, const AudioB
         m->started = true;
     }
 
+    bool click = atomic_load_explicit(&m->click, memory_order_relaxed);
+    float inputStep = 1.0f / (float)m->fadeFrames;
     float peak = 0;
     for (UInt32 i = 0; i < n; i++) {
         uint64_t w = ((m->write + i) & MASK) * 2;
         float l = safe(src[2 * i]), r = safe(src[2 * i + 1]);
-        m->ring[w] = l; m->ring[w + 1] = r;
         peak = fmaxf(peak, fmaxf(fabsf(l), fabsf(r)));
+        if (click || m->input < 1) {
+            if (m->input == 1) m->clickPhase = (uint32_t)(m->rate * 0.7);   // first one after 0.3 s
+            m->input = click ? fmaxf(m->input - inputStep, 0) : fminf(m->input + inputStep, 1);
+            float c = tick(m) * (1 - m->input);
+            l = l * m->input + c; r = r * m->input + c;
+        }
+        m->ring[w] = l; m->ring[w + 1] = r;
     }
     keep_max(&m->tapPeak, peak);
 
