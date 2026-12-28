@@ -21,7 +21,7 @@ final class GlobalHotKey {
                 return noErr
             }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &handler)
         }
-        return RegisterEventHotKey(key.keyCode, key.modifiers, EventHotKeyID(signature: 0x4F_54_57_4B, id: 1), GetApplicationEventTarget(), 0, &reference) == noErr
+        return RegisterEventHotKey(key.keyCode, key.modifiers, EventHotKeyID(signature: 0x54_4D_4E_4E, id: 1), GetApplicationEventTarget(), 0, &reference) == noErr
     }
 }
 

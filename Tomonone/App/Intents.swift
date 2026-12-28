@@ -7,7 +7,7 @@ private enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
     case couldNotStart, unknownDevice
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .couldNotStart: "Couldn't start. Open Otowake to see why."
+        case .couldNotStart: "Couldn't start. Open Tomonone to see why."
         case .unknownDevice: "That device isn't connected."
         }
     }

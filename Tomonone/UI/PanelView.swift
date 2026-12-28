@@ -133,7 +133,7 @@ struct PanelView: View {
                 }
             }
 
-            Menu { Button("Settings…") { state.openSettings() }.keyboardShortcut(","); Divider(); Button("Quit Otowake") { NSApp.terminate(nil) } } label: {
+            Menu { Button("Settings…") { state.openSettings() }.keyboardShortcut(","); Divider(); Button("Quit Tomonone") { NSApp.terminate(nil) } } label: {
                 Image(systemName: "gearshape").font(.system(size: Tokens.symbol)).foregroundStyle(.secondary).contentShape(.rect)
             }
             .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel("More")

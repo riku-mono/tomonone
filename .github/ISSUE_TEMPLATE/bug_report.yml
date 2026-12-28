@@ -10,7 +10,7 @@ body:
         > [!WARNING]
         > Please hide serial numbers and personal device names. / シリアル番号と、個人名を含むデバイス名は伏せてください。
         >
-        > Security issues: see [SECURITY.md](https://github.com/riku-mono/otowake/blob/main/SECURITY.md), not a public issue. / 脆弱性は公開の Issue ではなく SECURITY.md の方法で。
+        > Security issues: see [SECURITY.md](https://github.com/riku-mono/tomonone/blob/main/SECURITY.md), not a public issue. / 脆弱性は公開の Issue ではなく SECURITY.md の方法で。
   - type: textarea
     id: what-happened
     attributes:
@@ -41,7 +41,7 @@ body:
   - type: dropdown
     id: after
     attributes:
-      label: Is the sound normal after quitting Otowake? / Otowake を終了すると音は元に戻るか
+      label: Is the sound normal after quitting Tomonone? / Tomonone を終了すると音は元に戻るか
       options:
         - "Yes / はい"
         - "No / いいえ"
@@ -68,5 +68,5 @@ body:
       label: Logs / ログ
       description: |
         Optional. / 任意。
-        `log show --last 1h --predicate 'subsystem == "me.riku-mono.Otowake"'`
+        `log show --last 1h --predicate 'subsystem == "me.riku-mono.Tomonone"'`
       render: text

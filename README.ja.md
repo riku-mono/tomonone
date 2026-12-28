@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/design/icon.png" width="128" alt=""></p>
 
-<h1 align="center">Otowake</h1>
+<h1 align="center">Tomonone</h1>
 
 <p align="center">Mac の音を、いくつものデバイスで同時に。音量はそれぞれに。</p>
 
@@ -25,13 +25,13 @@
 
 ## 分かっている制限
 
-- 多くの HDMI モニターのように Mac の出力が音量を持たない場合、音量キーは効きません。Otowake の音量バーを使ってください。
+- 多くの HDMI モニターのように Mac の出力が音量を持たない場合、音量キーは効きません。Tomonone の音量バーを使ってください。
 - 再生とマイクが 1 つのデバイスになっているヘッドセットは、使えないことがあります。
 - 配布版はまだありません。ソースからビルドしてください。
 
 ## ビルドと実行
 
-macOS 27 と Xcode 27 が必要です。`Otowake.xcodeproj` を開いて ⌘R、テストは `scripts/test.sh`。
+macOS 27 と Xcode 27 が必要です。`Tomonone.xcodeproj` を開いて ⌘R、テストは `scripts/test.sh`。
 `Local.xcconfig` を作らなければアドホック署名になります（[Signing.xcconfig](Signing.xcconfig) を参照）。
 
 ## 試作

@@ -27,7 +27,7 @@
 
 ## 決まったこと
 
-- 名前は Otowake、ライセンスは MIT
+- 名前は Tomonone（共の音）、ライセンスは MIT。2026-12-29 に Otowake から変えた。同じ用途の同名アプリが複数あったため
 - 有線が主、Bluetooth が従。特定の機器に限らない
 - デバイス行は、行全体を音量バーにする（DESIGN.md 3 章）
 - `kAudioAggregateDeviceIsStackedKey` は 0。1 では装置ごとに書き込めない
@@ -41,7 +41,7 @@
 
 ## 公開の手順
 
-1. 名前 Otowake の商標と、同名のアプリがないかを確かめる
+1. 名前 Tomonone の商標を J-PlatPat で確かめる（GitHub、App Store の日本・米国、Homebrew、npm に同名がないことは 2026-12-29 に確認済み）
 2. リポジトリを公開に切り替える（履歴も公開される）
 3. GitHub の設定で private vulnerability reporting を有効にする（SECURITY.md の報告先）
 
@@ -49,4 +49,4 @@
 
 ## リポジトリ
 
-`riku-mono/otowake`。手元のフォルダ名は `dual-audio` のまま。`../wifi-pulse`（Apache-2.0）と [macos-per-app-mixer](https://github.com/riku-mono/macos-per-app-mixer)（MIT）は参考にしただけで、コードは流用していない。
+`riku-mono/tomonone`。手元のフォルダ名は `dual-audio` のまま。`../wifi-pulse`（Apache-2.0）と [macos-per-app-mixer](https://github.com/riku-mono/macos-per-app-mixer)（MIT）は参考にしただけで、コードは流用していない。

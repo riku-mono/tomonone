@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Otowake
+@testable import Tomonone
 
 final class FakeBackend: AudioBackend {
     struct Failure: Error {}
@@ -240,7 +240,7 @@ struct SessionControllerTests {
         #expect(p.combination == ["b"] && p.shares == ["b": 0.4] && p.known["b"]?.name == "B" && p.presets.isEmpty)
     }
     @Test func preferencesSurviveAFileRoundTripAndGarbage() throws {
-        let url = URL.temporaryDirectory.appending(path: "otowake-\(UUID().uuidString)/settings.json")
+        let url = URL.temporaryDirectory.appending(path: "tomonone-\(UUID().uuidString)/settings.json")
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let file = FileStore(url: url)
         var p = Preferences(); p.combination = ["b"]; p.shares = ["b": 0.4]

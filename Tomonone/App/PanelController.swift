@@ -36,7 +36,7 @@ final class PanelController: NSObject {
 
     private func trackIcon() {
         withObservationTracking {
-            let image = NSImage(systemSymbolName: session.isOn ? "hifispeaker.2.fill" : "hifispeaker.2", accessibilityDescription: "Otowake")
+            let image = NSImage(systemSymbolName: session.isOn ? "hifispeaker.2.fill" : "hifispeaker.2", accessibilityDescription: "Tomonone")
             image?.isTemplate = true
             item.button?.image = image
         } onChange: { [weak self] in Task { @MainActor in self?.trackIcon() } }
