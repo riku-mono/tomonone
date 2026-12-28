@@ -67,6 +67,9 @@ func dip(uid: String) throws {
     @ObservationIgnored private let engine = Engine()
     @ObservationIgnored private var active: [String] = []
     @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var began = Date()
+    @ObservationIgnored private var loggedMinute = 0
+    @ObservationIgnored private var worst = (gap: 0.0, work: 0.0)
 
     init() {
         rows = hardwareOutputs().map { Row(id: $0.uid, name: $0.name, on: true, share: 0.2, delay: 0) }
@@ -93,6 +96,7 @@ func dip(uid: String) throws {
         do {
             try engine.start(outputs: chosen.map { OutputSpec(uid: $0.id, gain: gain($0), delayMs: Float($0.delay)) }, stacked: false, silent: false)
             active = chosen.map(\.id); running = true
+            began = Date(); loggedMinute = 0; worst = (0, 0)
             print("gui started \(engine.layout)")
             timer = .scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in MainActor.assumeIsolated { self.tick() } }
         } catch { finish("開始できませんでした: \(error)") }
@@ -102,7 +106,14 @@ func dip(uid: String) throws {
         apply()   // follows the volume keys
         let s = engine.stats()
         let m = device(uid: mainUID)?.volumeDecibels.map { String(format: "%.1f dB", $0) } ?? "不明"
-        message = "取り込み \(dB(Double(s.tapPeak))) dB / 主の音量 \(m) / 途切れ \(s.sampleTimeJumps) / 過負荷 \(engine.overloads) / 形式不一致 \(s.badLayout)"
+        let elapsed = Int(Date().timeIntervalSince(began))
+        worst = (max(worst.gap, s.maxGapMs), max(worst.work, s.maxWorkMs))
+        if elapsed / 60 > loggedMinute {
+            loggedMinute = elapsed / 60
+            print(String(format: "min=%d frames=%llu jumps=%llu over=%d bad=%llu worstGap=%.1fms worstWork=%.3fms tap=%@", loggedMinute, s.frames, s.sampleTimeJumps, engine.overloads, s.badLayout, worst.gap, worst.work, dB(Double(s.tapPeak))))
+            worst = (0, 0)
+        }
+        message = String(format: "%d:%02d / ", elapsed / 60, elapsed % 60) + "取り込み \(dB(Double(s.tapPeak))) dB / 主の音量 \(m) / 途切れ \(s.sampleTimeJumps) / 過負荷 \(engine.overloads) / 形式不一致 \(s.badLayout)"
         if active.contains(where: { device(uid: $0) == nil }) { finish("装置が外れたので停止しました") }
     }
 }
