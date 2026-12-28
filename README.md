@@ -13,7 +13,7 @@
 
 *UI mock-up with fake data.*
 
-## What it aims to do
+## What it does
 
 - Play to two or more outputs at the same time: built-in, USB, HDMI / DisplayPort and Bluetooth
 - Save combinations as presets, and control them from Shortcuts
@@ -21,7 +21,13 @@
 - Line up devices that sound late, such as Bluetooth speakers
 - Leave nothing behind: your Mac's sound settings stay as they were
 
-It needs the System Audio Recording permission. Audio is never saved or sent anywhere.
+It needs the System Audio Recording permission. Audio is never saved or sent anywhere, and microphones are never opened ([details](SECURITY.md)).
+
+## Known limits
+
+- When the Mac's output has no volume of its own, as with many HDMI displays, the volume keys do nothing. Use the slider in Otowake.
+- Headsets that are one device for both sound and microphone may be refused.
+- There is no download yet; build it from source.
 
 ## Build and run
 
@@ -38,3 +44,8 @@ spikes/m0/build.sh && open build/m0.noindex/M0Probe.app       # audio probe, pla
 ```
 
 Design documents are in Japanese: [SPEC.md](SPEC.md), [DESIGN.md](DESIGN.md), [M0 results](docs/m0-results.md).
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues as described in [SECURITY.md](SECURITY.md).
+[MIT License](LICENSE).

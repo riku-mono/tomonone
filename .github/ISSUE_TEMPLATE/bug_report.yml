@@ -1,0 +1,72 @@
+name: Bug report / 不具合の報告
+description: Something doesn't work as expected. / 期待どおりに動かない
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! English or Japanese is fine. / 英語でも日本語でも構いません。
+
+        > [!WARNING]
+        > Please hide serial numbers and personal device names. / シリアル番号と、個人名を含むデバイス名は伏せてください。
+        >
+        > Security issues: see [SECURITY.md](https://github.com/riku-mono/otowake/blob/main/SECURITY.md), not a public issue. / 脆弱性は公開の Issue ではなく SECURITY.md の方法で。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 何が起きたか
+      description: Also tell us what you expected. / 期待していた動作も書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 再現手順
+      placeholder: |
+        1. Play music with EarPods as the Mac's output
+        2. Add the built-in speakers
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices and connections / デバイスと接続方法
+      description: Which one is the Mac's output? / どれが Mac の出力か
+      placeholder: |
+        - Mac's output: Studio Display (USB-C)
+        - Added: JBL Flip 6 (Bluetooth)
+    validations:
+      required: true
+  - type: dropdown
+    id: after
+    attributes:
+      label: Is the sound normal after quitting Otowake? / Otowake を終了すると音は元に戻るか
+      options:
+        - "Yes / はい"
+        - "No / いいえ"
+        - "Not sure / 分からない"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model / macOS のバージョンと機種
+      placeholder: "macOS 27.2, MacBook Air (M4)"
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version or commit / アプリのバージョン・コミット
+      placeholder: "main @ abc1234"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / ログ
+      description: |
+        Optional. / 任意。
+        `log show --last 1h --predicate 'subsystem == "me.riku-mono.Otowake"'`
+      render: text
